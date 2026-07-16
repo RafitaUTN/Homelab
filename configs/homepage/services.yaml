@@ -3,9 +3,12 @@
     - AdGuard Home:
         icon: adguard-home
         href: https://adguard.home
-        description: DNS sinkhole y bloqueo de anuncios
+        description: DNS sinkhole, DHCP y bloqueo de anuncios
         server: my-docker
         container: adguard
+        widget:
+          type: adguard
+          url: http://172.20.0.10
 
     - Portainer:
         icon: portainer
@@ -16,30 +19,37 @@
 
     - WireGuard:
         icon: wireguard
-        href: #
-        description: Servidor VPN (UDP 51820)
+        href: https://wireguard.home
+        description: Servidor VPN segura (UDP 51820)
         server: my-docker
         container: wireguard
+
+    - FlareSolverr:
+        icon: flaresolverr
+        href: http://192.168.10.100:8191
+        description: Bypass de Cloudflare para descargas
+        server: my-docker
+        container: flaresolverr
 
 - Monitorización:
     - Grafana:
         icon: grafana
         href: https://grafana.home
-        description: Métricas y dashboards
+        description: Métricas, dashboards y alertas
         server: my-docker
         container: grafana
 
     - Prometheus:
         icon: prometheus
         href: https://prometheus.home
-        description: Almacenamiento de métricas
+        description: Almacenamiento y consulta de métricas
         server: my-docker
         container: prometheus
 
     - Uptime Kuma:
         icon: uptime-kuma
         href: https://uptime.home
-        description: Monitor de disponibilidad
+        description: Monitor de disponibilidad 24/7
         server: my-docker
         container: uptime-kuma
 
@@ -47,14 +57,14 @@
     - Nginx Proxy Manager:
         icon: nginx-proxy-manager
         href: http://192.168.10.100:81
-        description: Proxy reverso y SSL
+        description: Proxy reverso, SSL y dominios .home
         server: my-docker
         container: nginx-proxy-manager
 
     - Homepage:
         icon: homepage
         href: https://homelab.home
-        description: Dashboard de servicios
+        description: Dashboard central del homelab
         server: my-docker
         container: homepage
 
@@ -62,49 +72,55 @@
     - Threadfin:
         icon: https://raw.githubusercontent.com/fyb3roptik/Threadfin/main/public/favicon.ico
         href: https://threadfin.home
-        description: Proxy M3U para IPTV
+        description: Proxy M3U inteligente para IPTV
         server: my-docker
         container: threadfin
 
     - Jellyfin:
         icon: jellyfin
         href: https://jellyfin.home
-        description: Servidor multimedia IPTV + local
+        description: Servidor multimedia (IPTV + biblioteca local)
         server: my-docker
         container: jellyfin
 
     - Jellyseerr:
-        icon: jellyfin
+        icon: jellyseerr
         href: https://jellyseerr.home
-        description: Descubrimiento y solicitud de contenido
+        description: Solicitud y descubrimiento de contenido
         server: my-docker
         container: jellyseerr
+        widget:
+          type: jellyseerr
+          url: http://172.20.0.94:5055
 
 - Descargas:
     - qBittorrent:
         icon: qbittorrent
         href: http://192.168.10.100:8085
-        description: Cliente de torrents
+        description: Cliente de torrents con Web UI
         server: my-docker
         container: qbittorrent
+        widget:
+          type: qbittorrent
+          url: http://172.20.0.90:8080
 
     - Radarr:
         icon: radarr
         href: https://radarr.home
-        description: Automatización de películas
+        description: Automatización inteligente de películas
         server: my-docker
         container: radarr
 
     - Sonarr:
         icon: sonarr
         href: https://sonarr.home
-        description: Automatización de series
+        description: Automatización inteligente de series
         server: my-docker
         container: sonarr
 
     - Prowlarr:
         icon: prowlarr
         href: https://prowlarr.home
-        description: Gestor de indexadores
+        description: Gestor central de indexadores
         server: my-docker
         container: prowlarr

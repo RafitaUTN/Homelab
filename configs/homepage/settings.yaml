@@ -1,5 +1,5 @@
 ---
-title: Homelab
+title: RafitaUTN - Homelab
 theme: dark
 color: slate
 columns: 3
@@ -7,19 +7,29 @@ showStats: true
 language: es
 showHostname: true
 showVersion: true
+showMessage: true
+message:
+  text: "🏠 Homelab personal - Entorno controlado de servicios"
+disableCollapse: false
+hideErrors: false
+quickLaunch: true
+searchEnabled: true
 header:
   site: true
   style: boxed
 layout:
-  Infrastructure:
+  Infraestructura:
     icon: 🖥️
     style: row
-  Monitoring:
+  Monitorización:
     icon: 📊
     style: row
-  Management:
+  Gestión:
     icon: ⚙️
     style: row
   Streaming:
     icon: 📡
     style: row
+  Descargas:
+    icon: 📥
+    style: column

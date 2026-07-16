@@ -3,8 +3,26 @@
     - Router:
         - abbr: RT
           href: http://192.168.10.1
-          description: Linksys E2500
-    - AdGuard:
+          description: Linksys E2500 - Admin
+    - AdGuard Admin:
         - abbr: AG
           href: https://adguard.home
-          description: DNS Admin
+          description: DNS sinkhole - Admin
+    - Portainer:
+        - abbr: PT
+          href: https://portainer.home
+          description: Gestión Docker - Admin
+
+- Utilidades:
+    - GitHub:
+        - abbr: GH
+          href: https://github.com/RafitaUTN/Homelab
+          description: Repositorio del proyecto
+    - Speedtest:
+        - abbr: ST
+          href: https://fast.com
+          description: Prueba de velocidad
+    - What's My IP:
+        - abbr: IP
+          href: https://whatsmyip.com
+          description: IP pública actual
