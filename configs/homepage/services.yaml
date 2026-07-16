@@ -1,0 +1,110 @@
+---
+- Infraestructura:
+    - AdGuard Home:
+        icon: adguard-home
+        href: https://adguard.home
+        description: DNS sinkhole y bloqueo de anuncios
+        server: my-docker
+        container: adguard
+
+    - Portainer:
+        icon: portainer
+        href: https://portainer.home
+        description: Administración visual de Docker
+        server: my-docker
+        container: portainer
+
+    - WireGuard:
+        icon: wireguard
+        href: #
+        description: Servidor VPN (UDP 51820)
+        server: my-docker
+        container: wireguard
+
+- Monitorización:
+    - Grafana:
+        icon: grafana
+        href: https://grafana.home
+        description: Métricas y dashboards
+        server: my-docker
+        container: grafana
+
+    - Prometheus:
+        icon: prometheus
+        href: https://prometheus.home
+        description: Almacenamiento de métricas
+        server: my-docker
+        container: prometheus
+
+    - Uptime Kuma:
+        icon: uptime-kuma
+        href: https://uptime.home
+        description: Monitor de disponibilidad
+        server: my-docker
+        container: uptime-kuma
+
+- Gestión:
+    - Nginx Proxy Manager:
+        icon: nginx-proxy-manager
+        href: http://192.168.10.100:81
+        description: Proxy reverso y SSL
+        server: my-docker
+        container: nginx-proxy-manager
+
+    - Homepage:
+        icon: homepage
+        href: https://homelab.home
+        description: Dashboard de servicios
+        server: my-docker
+        container: homepage
+
+- Streaming:
+    - Threadfin:
+        icon: https://raw.githubusercontent.com/fyb3roptik/Threadfin/main/public/favicon.ico
+        href: https://threadfin.home
+        description: Proxy M3U para IPTV
+        server: my-docker
+        container: threadfin
+
+    - Jellyfin:
+        icon: jellyfin
+        href: https://jellyfin.home
+        description: Servidor multimedia IPTV + local
+        server: my-docker
+        container: jellyfin
+
+    - Jellyseerr:
+        icon: jellyfin
+        href: https://jellyseerr.home
+        description: Descubrimiento y solicitud de contenido
+        server: my-docker
+        container: jellyseerr
+
+- Descargas:
+    - qBittorrent:
+        icon: qbittorrent
+        href: http://192.168.10.100:8085
+        description: Cliente de torrents
+        server: my-docker
+        container: qbittorrent
+
+    - Radarr:
+        icon: radarr
+        href: https://radarr.home
+        description: Automatización de películas
+        server: my-docker
+        container: radarr
+
+    - Sonarr:
+        icon: sonarr
+        href: https://sonarr.home
+        description: Automatización de series
+        server: my-docker
+        container: sonarr
+
+    - Prowlarr:
+        icon: prowlarr
+        href: https://prowlarr.home
+        description: Gestor de indexadores
+        server: my-docker
+        container: prowlarr

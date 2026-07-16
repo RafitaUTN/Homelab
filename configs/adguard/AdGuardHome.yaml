@@ -1,0 +1,15 @@
+# AdGuard Home configuration
+# This file is managed by AdGuard Home's web UI after initial setup.
+# Initial setup will be done via the web wizard at http://192.168.10.100:8080
+#
+# During first setup:
+#   - Web UI port: 80 (internal) → mapped to 8080 (host)
+#   - DNS port: 53
+#   - Username: admin (change immediately)
+#   - Password: set a strong password
+#
+# After configuration, to make this the network DNS:
+#   1. On Linksys E2500: DHCP → DNS Server → 192.168.10.100
+#   2. The router itself should use 192.168.10.100 or 8.8.8.8 as upstream
+
+# Default empty config - will be populated by the web setup wizard

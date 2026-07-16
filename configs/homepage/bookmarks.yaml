@@ -1,0 +1,10 @@
+---
+- Red:
+    - Router:
+        - abbr: RT
+          href: http://192.168.10.1
+          description: Linksys E2500
+    - AdGuard:
+        - abbr: AG
+          href: https://adguard.home
+          description: DNS Admin

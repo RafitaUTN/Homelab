@@ -1,0 +1,555 @@
+services:
+
+  # ------------------------------------------------------------------
+  # AdGuard Home - DNS sinkhole + DHCP server + Network-wide ad blocking
+  # Web UI : http://192.168.10.100:8080
+  # DNS    : 192.168.10.100:53 (TCP/UDP)
+  # ------------------------------------------------------------------
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: adguard
+    hostname: adguard
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_CHROOT
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.10
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "67:67/udp"
+      - "8080:80/tcp"
+      - "3003:3000/tcp"
+      - "853:853/tcp"
+    volumes:
+      - ./volumes/adguard/work:/opt/adguardhome/work
+      - ./volumes/adguard/conf:/opt/adguardhome/conf
+    environment:
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # Portainer - Docker management UI
+  # Web UI : https://192.168.10.100:9443
+  # ------------------------------------------------------------------
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    hostname: portainer
+    restart: unless-stopped
+    command: --no-setup-token
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.20
+    ports:
+      - "9443:9443/tcp"
+      - "8000:8000/tcp"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./volumes/portainer:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Portainer CE is based on scratch image (no shell, no wget/curl)
+    # Healthcheck relies on Docker's built-in process monitoring
+
+  # ------------------------------------------------------------------
+  # Grafana - Metrics visualization and dashboards
+  # Web UI : http://192.168.10.100:3000
+  # ------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    hostname: grafana
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.30
+    ports:
+      - "3000:3000/tcp"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin123}
+      - GF_SERVER_ROOT_URL=http://192.168.10.100:3000
+      - TZ=America/Costa_Rica
+      - GODEBUG=netdns=cgo
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # Uptime Kuma - Uptime monitoring and status pages
+  # Web UI : http://192.168.10.100:3001
+  # ------------------------------------------------------------------
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptime-kuma
+    hostname: uptime-kuma
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.40
+    ports:
+      - "3001:3001/tcp"
+    volumes:
+      - ./volumes/uptime-kuma:/app/data
+    environment:
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # WireGuard - VPN server (LinuxServer.io image)
+  # VPN port: UDP 51820
+  # ------------------------------------------------------------------
+  # ------------------------------------------------------------------
+  # Prometheus - Metrics collection and storage
+  # Web UI : http://192.168.10.100:9090
+  # ------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    hostname: prometheus
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.60
+    ports:
+      - "9090:9090/tcp"
+    volumes:
+      - ./configs/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--web.enable-lifecycle"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Node Exporter - System metrics (CPU, RAM, Disk, Network)
+  # Metrics endpoint : http://172.20.0.61:9100/metrics
+  # ------------------------------------------------------------------
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    hostname: node-exporter
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.61
+    ports:
+      - "9100:9100/tcp"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    hostname: wireguard
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.50
+    ports:
+      - "51820:51820/udp"
+    volumes:
+      - ./volumes/wireguard:/config
+      - ./configs/wireguard:/config/custom:ro
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+      - SERVERURL=${WIREGUARD_SERVERURL:-192.168.10.100}
+      - SERVERPORT=${WIREGUARD_SERVERPORT:-51820}
+      - PEERS=${WIREGUARD_PEERS:-1}
+      - PEERDNS=${WIREGUARD_PEERDNS:-192.168.10.100}
+      - INTERNAL_SUBNET=${WIREGUARD_INTERNAL_SUBNET:-10.13.13.0}
+      - ALLOWEDIPS=${WIREGUARD_ALLOWEDIPS:-0.0.0.0/0}
+      - LOG_CONFS=true
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv4.ip_forward=1
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Nginx Proxy Manager - Reverse Proxy with SSL
+  # Web UI : http://192.168.10.100:81
+  # Proxy  : https://*.home → internal services
+  # ------------------------------------------------------------------
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    hostname: nginx-proxy-manager
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.70
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "81:81/tcp"
+    volumes:
+      - ./volumes/nginx-proxy-manager/data:/data
+      - ./volumes/nginx-proxy-manager/letsencrypt:/etc/letsencrypt
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Homepage - Service Dashboard
+  # Web UI : http://192.168.10.100:3002 → https://homelab.home
+  # ------------------------------------------------------------------
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    hostname: homepage
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.71
+    ports:
+      - "3002:3000/tcp"
+    volumes:
+      - ./configs/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - TZ=America/Costa_Rica
+      - HOMEPAGE_ALLOWED_HOSTS=homelab.home,localhost,192.168.10.100
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Threadfin - M3U Proxy / IPTV stream optimizer
+  # Web UI : http://192.168.10.100:34400
+  # ------------------------------------------------------------------
+  threadfin:
+    image: fyb3roptik/threadfin
+    container_name: threadfin
+    hostname: threadfin
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.80
+    ports:
+      - "34400:34400/tcp"
+    volumes:
+      - ./volumes/threadfin:/home/threadfin/conf
+      - ./configs/threadfin:/home/threadfin/conf/data/playlists:ro
+    environment:
+      - TZ=America/Costa_Rica
+      - THREADFIN_PORT=34400
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "pgrep", "threadfin"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # Jellyfin - Media server & IPTV client with transcoding
+  # Web UI : http://192.168.10.100:8096
+  # ------------------------------------------------------------------
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    hostname: jellyfin
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.81
+    ports:
+      - "8096:8096/tcp"
+      - "8920:8920/tcp"
+      - "7359:7359/udp"
+      - "1900:1900/udp"
+    volumes:
+      - ./volumes/jellyfin/config:/config
+      - ./volumes/jellyfin/cache:/cache
+      - ./volumes/jellyfin/media:/media:ro
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+      - JELLYFIN_PublishedServerUrl=192.168.10.100
+    devices:
+      - /dev/dri:/dev/dri
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8096/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ------------------------------------------------------------------
+  # FlareSolverr - Bypass Cloudflare challenges for public trackers
+  # API: http://172.20.0.85:8191/v1
+  # ------------------------------------------------------------------
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    hostname: flaresolverr
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.85
+    ports:
+      - "8191:8191/tcp"
+    environment:
+      - LOG_LEVEL=info
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # qBittorrent - Torrent client
+  # Web UI : http://192.168.10.100:8085
+  # ------------------------------------------------------------------
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    hostname: qbittorrent
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.90
+    ports:
+      - "8085:8080/tcp"
+      - "56881:56881/tcp"
+      - "56881:56881/udp"
+    volumes:
+      - ./volumes/qbittorrent/config:/config
+      - ./volumes/downloads:/downloads
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+      - UMASK=002
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # Radarr - Movie download automation
+  # Web UI : http://192.168.10.100:7878
+  # ------------------------------------------------------------------
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    hostname: radarr
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.91
+    ports:
+      - "7878:7878/tcp"
+    volumes:
+      - ./volumes/radarr:/config
+      - ./volumes/downloads:/downloads
+      - ./volumes/jellyfin/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ------------------------------------------------------------------
+  # Sonarr - TV series download automation
+  # Web UI : http://192.168.10.100:8989
+  # ------------------------------------------------------------------
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    hostname: sonarr
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.92
+    ports:
+      - "8989:8989/tcp"
+    volumes:
+      - ./volumes/sonarr:/config
+      - ./volumes/downloads:/downloads
+      - ./volumes/jellyfin/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8989/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ------------------------------------------------------------------
+  # Prowlarr - Indexer management (connects to public trackers)
+  # Web UI : http://192.168.10.100:9696
+  # ------------------------------------------------------------------
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    hostname: prowlarr
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.93
+    ports:
+      - "9696:9696/tcp"
+    volumes:
+      - ./volumes/prowlarr:/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Costa_Rica
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ------------------------------------------------------------------
+  # Jellyseerr - Media request/management interface (like Overseerr)
+  # Web UI : http://192.168.10.100:5055
+  # ------------------------------------------------------------------
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    hostname: jellyseerr
+    restart: unless-stopped
+    networks:
+      homelab-net:
+        ipv4_address: 172.20.0.94
+    ports:
+      - "5055:5055/tcp"
+    volumes:
+      - ./volumes/jellyseerr:/app/config
+    environment:
+      - TZ=America/Costa_Rica
+      - LOG_LEVEL=info
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5055/api/v1/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  grafana-data:
+  prometheus-data:
+
+networks:
+  homelab-net:
+    external: true

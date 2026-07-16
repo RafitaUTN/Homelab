@@ -1,0 +1,3 @@
+---
+my-docker:
+  host: /var/run/docker.sock

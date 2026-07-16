@@ -1,0 +1,25 @@
+---
+title: Homelab
+theme: dark
+color: slate
+columns: 3
+showStats: true
+language: es
+showHostname: true
+showVersion: true
+header:
+  site: true
+  style: boxed
+layout:
+  Infrastructure:
+    icon: 🖥️
+    style: row
+  Monitoring:
+    icon: 📊
+    style: row
+  Management:
+    icon: ⚙️
+    style: row
+  Streaming:
+    icon: 📡
+    style: row

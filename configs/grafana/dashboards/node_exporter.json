@@ -1,0 +1,93 @@
+{
+  "title": "Node Exporter - Homelab",
+  "editable": true,
+  "tags": ["node", "homelab"],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "CPU Usage",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "100 - (avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[$__rate_interval])) * 100)", "legendFormat": ""}],
+      "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"steps": [{"color": "green"}, {"value": 80, "color": "orange"}, {"value": 95, "color": "red"}]}}}
+    },
+    {
+      "title": "Memory Usage",
+      "type": "gauge",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "100 - ((node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100)", "legendFormat": ""}],
+      "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"steps": [{"color": "green"}, {"value": 80, "color": "orange"}, {"value": 95, "color": "red"}]}}}
+    },
+    {
+      "title": "Disk Usage",
+      "type": "gauge",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "100 - ((node_filesystem_avail_bytes{mountpoint=\"/\",fstype!=\"rootfs\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!=\"rootfs\"}) * 100)", "legendFormat": ""}],
+      "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"steps": [{"color": "green"}, {"value": 80, "color": "orange"}, {"value": 95, "color": "red"}]}}}
+    },
+    {
+      "title": "System Load",
+      "type": "gauge",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "node_load1", "legendFormat": "Load 1m"}],
+      "fieldConfig": {"defaults": {"unit": "none", "thresholds": {"steps": [{"color": "green"}, {"value": 2, "color": "orange"}, {"value": 4, "color": "red"}]}}}
+    },
+    {
+      "title": "Uptime",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 4},
+      "targets": [{"expr": "time() - node_boot_time_seconds", "legendFormat": ""}],
+      "fieldConfig": {"defaults": {"unit": "s", "decimals": 0, "color": {"mode": "none"}}}
+    },
+    {
+      "title": "CPU All Cores",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "targets": [{"expr": "100 - (avg by(instance, cpu) (rate(node_cpu_seconds_total{mode=\"idle\"}[$__rate_interval])) * 100)", "legendFormat": "CPU {{cpu}}"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "title": "Memory",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "node_memory_MemTotal_bytes", "legendFormat": "Total"},
+        {"expr": "node_memory_MemFree_bytes", "legendFormat": "Free"},
+        {"expr": "node_memory_Cached_bytes + node_memory_Buffers_bytes + node_memory_SReclaimable_bytes", "legendFormat": "Cache"},
+        {"expr": "node_memory_MemTotal_bytes - node_memory_MemFree_bytes - node_memory_Cached_bytes - node_memory_Buffers_bytes - node_memory_SReclaimable_bytes", "legendFormat": "Used"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "title": "Network Traffic",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "targets": [{"expr": "rate(node_network_receive_bytes_total[$__rate_interval]) * 8", "legendFormat": "Rx {{device}}"}, {"expr": "rate(node_network_transmit_bytes_total[$__rate_interval]) * 8", "legendFormat": "Tx {{device}}"}],
+      "fieldConfig": {"defaults": {"unit": "bps"}}
+    },
+    {
+      "title": "Disk Space",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "targets": [{"expr": "100 - ((node_filesystem_avail_bytes{fstype!=\"rootfs\"} / node_filesystem_size_bytes{fstype!=\"rootfs\"}) * 100)", "legendFormat": "{{mountpoint}}"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "title": "Disk I/O",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
+      "targets": [{"expr": "rate(node_disk_read_bytes_total[$__rate_interval])", "legendFormat": "Read {{device}}"}, {"expr": "rate(node_disk_written_bytes_total[$__rate_interval])", "legendFormat": "Written {{device}}"}],
+      "fieldConfig": {"defaults": {"unit": "Bps"}}
+    },
+    {
+      "title": "Network Errors",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
+      "targets": [{"expr": "rate(node_network_receive_errors_total[$__rate_interval])", "legendFormat": "Rx Err {{device}}"}, {"expr": "rate(node_network_transmit_errors_total[$__rate_interval])", "legendFormat": "Tx Err {{device}}"}],
+      "fieldConfig": {"defaults": {"unit": "cps"}}
+    }
+  ],
+  "refresh": "30s"
+}

@@ -1,0 +1,32 @@
+# Homelab .gitignore
+
+# Vagrant
+.vagrant/
+*.vmdk
+*.vdi
+
+# Docker volumes (persistent data)
+volumes/*
+
+# Environment files with secrets
+.env
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Backups
+backups/*
+!backups/.gitkeep
+
+# OS files
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
